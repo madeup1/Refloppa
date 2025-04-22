@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "refloppa",
+    "name": "Re:Floppa",
+    "description": "A highly optimized performance increaser for 1.8.9 forge",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": [
+      "em"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
