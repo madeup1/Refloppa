@@ -56,7 +56,7 @@ public class Fonts
     private static final String ASSET_URL = "https://github.com/madeup1/SkipGrind-REPO/raw/refs/heads/main/";
     private static InputStream downloadFont(String location) throws IOException
     {
-        return new URL(ASSET_URL + location).openStream();
+        return Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation("refloppa", "fonts/" + location)).getInputStream();
     }
 
     public static void init()

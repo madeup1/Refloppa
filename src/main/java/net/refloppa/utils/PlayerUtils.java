@@ -61,6 +61,8 @@ public class PlayerUtils
             try
             {
                 rightClickMethod = Minecraft.class.getDeclaredMethod("func_147121_ag");
+
+                rightClickMethod.setAccessible(true);
             }
             catch (Exception e)
             {

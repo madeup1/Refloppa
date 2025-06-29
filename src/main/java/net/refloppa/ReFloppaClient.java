@@ -9,7 +9,6 @@ import net.refloppa.managers.*;
 import net.refloppa.modules.Module;
 import net.refloppa.modules.dungeons.BetterMap;
 import net.refloppa.modules.general.AutoWardrobe;
-import net.refloppa.modules.misc.BetterPing;
 import net.refloppa.modules.misc.GamePatches;
 import net.refloppa.modules.misc.NoCarpet;
 import net.refloppa.modules.render.Gui;
@@ -43,7 +42,6 @@ public class ReFloppaClient
     public static BetterMap betterMap;
     public static NoCarpet noCarpet;
     public static AutoWardrobe autoWardrobe;
-    public static BetterPing betterPing;
     public static GamePatches gamePatches;
 
     @Mod.EventHandler
