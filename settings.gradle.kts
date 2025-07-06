@@ -24,5 +24,5 @@ plugins {
 }
 
 
-rootProject.name = "examplemod"
+rootProject.name = "emahi"
 include("loader")

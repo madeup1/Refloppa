@@ -1,14 +1,15 @@
 [
   {
-    "modid": "refloppa",
-    "name": "Re:Floppa",
-    "description": "A highly optimized performance increaser for 1.8.9 forge",
-    "version": "${version}",
+    "modid": "emahi",
+    "name": "Emahi Client",
+    "description": "A highly optimized skyblock QOL mod for 1.8.9",
+    "version": "0.1.2",
     "mcversion": "${mcversion}",
     "url": "",
     "updateUrl": "",
     "authorList": [
-      "em"
+      "emila",
+      "emilo"
     ],
     "credits": "",
     "logoFile": "",
