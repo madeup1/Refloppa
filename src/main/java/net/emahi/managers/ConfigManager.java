@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import net.emahi.EmahiClient;
-import net.emahi.actions.ActionModule;
 import net.emahi.modules.Module;
 import net.emahi.settings.Setting;
 import net.emahi.settings.impl.*;
@@ -52,7 +51,7 @@ public class ConfigManager
             final Module[] modules = (Module[])gson.fromJson(configString, (Class)Module[].class);
             for (final Module module : EmahiClient.moduleManager.getModules()) {
                 for (final Module configModule : modules) {
-                    if (module == null || configModule == null || module.getCategory() == Module.Category.Actions) continue;
+                    if (module == null || configModule == null) continue;
                     if (module.getName().equals(configModule.getName())) {
                         try {
                             try {

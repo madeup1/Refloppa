@@ -28,9 +28,12 @@ public class AutoWardrobe extends Module
 {
     private KeybindSetting altKey = new KeybindSetting("Alt Key", Keyboard.KEY_LCONTROL);
     private BooleanSetting hideGui = new BooleanSetting("Hide Gui", false);
-    private BooleanSetting instant = new BooleanSetting("Instant Swap", false);
-    private NumberSetting delay = new NumberSetting("Click Delay", 300, 50, 1000, 10, a -> !instant.isEnabled());
+    public BooleanSetting instant = new BooleanSetting("Instant Swap", false);
+    private BooleanSetting preventSwap = new BooleanSetting("Prevent Naked", true);
+    private static BooleanSetting noAlert = new BooleanSetting("No Alert", false);
+    private NumberSetting delay = new NumberSetting("Click Delay", 300, 50, 1000, 10, a -> instant.isEnabled());
     private List<WardrobeKeybind> keybinds = new ArrayList<>();
+    private static int lastSwap = -1;
     public AutoWardrobe()
     {
         super("Auto Wardrobe", Category.General);
@@ -42,7 +45,7 @@ public class AutoWardrobe extends Module
 
         this.setDescription("Automatically swaps wardrobe slots", "from keypresses.");
 
-        this.addSettings("General", delay, altKey, hideGui, instant);
+        this.addSettings("General", delay, altKey, hideGui, instant, preventSwap, noAlert);
 
         keybinds.forEach(c -> {
             this.addSetting("Keybinds", c.keybind);
@@ -63,6 +66,11 @@ public class AutoWardrobe extends Module
     private static int slot = -1;
     private static boolean nextPage = false;
 
+    public static WardrobeState getState()
+    {
+        return state;
+    }
+
     public static void openSlot(int slota)
     {
         if (slota > 9)
@@ -75,7 +83,10 @@ public class AutoWardrobe extends Module
         state = WardrobeState.OPENING;
 
         PacketUtils.sendPacket(new C01PacketChatMessage("/wd"));
-        EmahiClient.sendMessage("Swapping to slot " + slot);
+        if (!noAlert.isEnabled())
+            EmahiClient.sendMessage("Swapping to slot " + slot);
+
+        lastSwap = slot;
 
         _instant = EmahiClient.autoWardrobe.instant.isEnabled();
         timer.reset();
@@ -89,7 +100,7 @@ public class AutoWardrobe extends Module
             return;
 
         WardrobeKeybind keybind = keybinds.stream()
-                .filter(c -> c.keybind.getKeyCode() == event.getKeyCode())
+                .filter(c -> c.keybind.getKeyCode() == event.getKeyCode() && (!preventSwap.isEnabled() || c.slot != lastSwap))
                 .findFirst()
                 .orElse(null);
 

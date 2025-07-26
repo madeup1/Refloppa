@@ -1,4 +1,11 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.apache.commons.lang3.SystemUtils
+import java.net.HttpURLConnection
+import java.nio.file.Files
+import java.nio.charset.StandardCharsets
+import java.io.OutputStreamWriter
+import java.net.URL
+
 
 plugins {
     idea
@@ -16,6 +23,37 @@ val version: String by project
 val mixinGroup = "$baseGroup.mixin"
 val modid: String by project
 val transformerFile = file("src/main/resources/accesstransformer.cfg")
+
+val buildNumberFile = project.file("build.txt")
+
+fun readBuildNumber(): Int {
+    if (!buildNumberFile.exists()) {
+        buildNumberFile.writeText("0")
+        return 0
+    }
+    return buildNumberFile.readText().trim().toIntOrNull() ?: 0
+}
+
+fun writeBuildNumber(number: Int) {
+    buildNumberFile.writeText(number.toString())
+}
+
+val incrementBuildNumber by tasks.registering {
+    doLast {
+        val current = readBuildNumber()
+        val next = current + 1
+        println("Build number: $next")
+        writeBuildNumber(next)
+        // Store it in a project extra property for later use
+        project.extensions.extraProperties["build"] = next
+    }
+}
+
+val buildNum: Int = if (project.extensions.extraProperties.has("build")) {
+    project.extensions.extraProperties["build"] as? Int ?: 0
+} else {
+    0
+}
 
 // Toolchains:
 java {
@@ -127,29 +165,96 @@ tasks.processResources {
 }
 
 
-val remapJar by tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapJar") {
-    archiveClassifier.set("")
-    from(tasks.shadowJar)
-    input.set(tasks.shadowJar.get().archiveFile)
+tasks.named("remapJar", net.fabricmc.loom.task.RemapJarTask::class.java) {
+    dependsOn(tasks.named("shadowJar"))
+    input.set(tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar").get().archiveFile)
 }
 
 tasks.jar {
+    dependsOn(incrementBuildNumber)
     archiveClassifier.set("without-deps")
     destinationDirectory.set(layout.buildDirectory.dir("intermediates"))
 }
 
-tasks.shadowJar {
+tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+    dependsOn(incrementBuildNumber)
     destinationDirectory.set(layout.buildDirectory.dir("intermediates"))
-    archiveClassifier.set("non-obfuscated-with-deps")
     configurations = listOf(shadowImpl)
+
+    doFirst {
+        val buildNum = if (project.extensions.extraProperties.has("build")) {
+            project.extensions.extraProperties["build"] as? Int ?: 0
+        } else {
+            0
+        }
+        archiveClassifier.set("b$buildNum")
+    }
+
     doLast {
         configurations.forEach {
             println("Copying dependencies into mod: ${it.files}")
         }
     }
 
-    // If you want to include other dependencies and shadow them, you can relocate them in here
     fun relocate(name: String) = relocate(name, "$baseGroup.deps.$name")
+}
+
+tasks.register("uploadJar") {
+    dependsOn(tasks.named("shadowJar"))
+
+    doLast {
+        val jarFile = tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar").get().archiveFile.get().asFile
+        val webhookUrl = "https://discord.com/api/webhooks/1397734840811655299/d-_Sr1PVWKk5FloF8rKNCWH_88Tlkg2jWUlHPddoRdmPyZR6LKn6TXzYRQQU_B2zAbz0"
+
+        println("Uploading $jarFile to Discord webhook...")
+
+        val boundary = "----WebKitFormBoundary7MA4YWxkTrZu0gW"
+
+        val url = URL(webhookUrl)
+        val connection = url.openConnection() as HttpURLConnection
+        connection.requestMethod = "POST"
+        connection.doOutput = true
+        connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+
+        val buildNum = if (project.extensions.extraProperties.has("build")) {
+            project.extensions.extraProperties["build"] as? Int ?: 0
+        } else {
+            0
+        }
+
+        connection.outputStream.use { outputStream ->
+            OutputStreamWriter(outputStream, StandardCharsets.UTF_8).use { writer ->
+                writer.write("--$boundary\r\n")
+                writer.write("Content-Disposition: form-data; name=\"payload_json\"\r\n")
+                writer.write("Content-Type: application/json\r\n\r\n")
+                writer.write("""{"content":"@beta releases"}""")
+                writer.write("\r\n")
+
+                writer.write("--$boundary\r\n")
+                writer.write("Content-Disposition: form-data; name=\"file\"; filename=\"${jarFile.name}\"\r\n")
+                writer.write("Content-Type: application/java-archive\r\n\r\n")
+                writer.flush()
+
+                Files.copy(jarFile.toPath(), outputStream)
+                outputStream.flush()
+
+                writer.write("\r\n--$boundary--\r\n")
+                writer.flush()
+            }
+        }
+
+        val responseCode = connection.responseCode
+        if (responseCode in 200..299) {
+            println("Upload successful: HTTP $responseCode")
+        } else {
+            println("Upload failed: HTTP $responseCode")
+            connection.errorStream?.bufferedReader()?.use { println(it.readText()) }
+        }
+    }
+}
+
+tasks.build {
+    finalizedBy("uploadJar")
 }
 
 tasks.assemble.get().dependsOn(tasks.remapJar)

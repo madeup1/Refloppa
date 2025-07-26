@@ -1,5 +1,9 @@
 package net.emahi;
 
+import net.emahi.modules.ClientSettings;
+import net.emahi.modules.floor7.DiddyTerms;
+import net.emahi.modules.floor7.FrickSS;
+import net.emahi.modules.kuudra.DiddyCycle;
 import net.emahi.modules.misc.CustomTitle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -14,10 +18,10 @@ import net.emahi.modules.render.Gui;
 import net.emahi.utils.BlurUtils;
 import net.emahi.utils.SkyblockUtils;
 import net.emahi.utils.font.Fonts;
+import sun.font.Script;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +49,9 @@ public class EmahiClient
     public static Gui clickGui;
     public static AutoWardrobe autoWardrobe;
     public static CustomTitle customTitle;
+    public static DiddyTerms diddyTerms;
+    public static DiddyCycle diddyCycle;
+    public static FrickSS frickSS;
 
     public static GuiScreen screen = null;
 
@@ -65,6 +72,9 @@ public class EmahiClient
         MinecraftForge.EVENT_BUS.register(hudManager);
         MinecraftForge.EVENT_BUS.register(new SkyblockUtils());
 
+        ScriptManager.init();
+        DungeonManager.init();
+
         new Thread(() -> {
             try
             {
@@ -84,6 +94,8 @@ public class EmahiClient
                 changelog.add("Please report to emzeppelin");
             }
         }).start();
+
+        Runtime.getRuntime().addShutdownHook(new Thread(ScriptManager::save));
     }
 
     public static void init()
@@ -111,5 +123,11 @@ public class EmahiClient
             return;
 
         mc.thePlayer.addChatMessage(new ChatComponentText(message));
+    }
+
+    public static void debug(String message)
+    {
+        if (ClientSettings.debug.isEnabled())
+            sendMessage("DEBUG > " + message);
     }
 }

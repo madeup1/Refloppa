@@ -2,9 +2,7 @@
 package net.emahi.managers;
 
 import net.emahi.commands.ICommand;
-import net.emahi.commands.impl.EmahiCommand;
-import net.emahi.commands.impl.PetCommand;
-import net.emahi.commands.impl.WardrobeCommand;
+import net.emahi.commands.impl.*;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -16,6 +14,9 @@ public class CommandManager
         commands.add(new WardrobeCommand());
         commands.add(new PetCommand());
         commands.add(new EmahiCommand());
+        commands.add(new ScriptCommand());
+        commands.add(new TestCommand());
+        commands.add(new DiddyCommand());
     }
 
     public static boolean handle(String message)
@@ -28,6 +29,9 @@ public class CommandManager
                 return false;
             args = message.substring(4).split(" ");
         }
+
+        if (args[0].isEmpty())
+            return false;
 
         if (args[0].charAt(0) != '.')
             return false;

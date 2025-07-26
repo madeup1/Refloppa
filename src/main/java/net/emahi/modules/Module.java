@@ -2,6 +2,7 @@ package net.emahi.modules;
 
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
+import net.emahi.EmahiClient;
 import net.emahi.managers.ConfigManager;
 import net.emahi.settings.Setting;
 import net.emahi.utils.MilliTimer;
@@ -166,6 +167,11 @@ public class Module {
         }
     }
 
+    public boolean nullCheck()
+    {
+        return EmahiClient.mc.thePlayer == null || EmahiClient.mc.theWorld == null;
+    }
+
     public void onDisable() {
 
     }
@@ -188,7 +194,7 @@ public class Module {
         General("General"),
         Misc("Misc"),
         Render("Render"),
-        Actions("Actions");
+        Kuudra("Kuwudra");
 
         public String name;
 

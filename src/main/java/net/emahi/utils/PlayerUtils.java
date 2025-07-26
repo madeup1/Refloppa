@@ -1,14 +1,21 @@
 package net.emahi.utils;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.BlockPos;
 import net.emahi.EmahiClient;
+import net.minecraft.util.Vec3;
 
 import java.lang.reflect.Method;
 
 public class PlayerUtils
 {
+    public static void setSneaking(boolean value)
+    {
+        KeyBinding.setKeyBindState(EmahiClient.mc.gameSettings.keyBindSneak.getKeyCode(), value);
+    }
+
     public static void setRotation(Rotation rotation)
     {
         EmahiClient.mc.thePlayer.rotationYaw = rotation.yaw;
@@ -36,6 +43,11 @@ public class PlayerUtils
         return new BlockPos(entity.posX, entity.posY, entity.posZ);
     }
 
+    public static BlockPos getPlayerBlockPos()
+    {
+        return EmahiClient.mc.thePlayer.getPosition();
+    }
+
     public static void leftClick()
     {
         EmahiClient.mc.thePlayer.swingItem();
@@ -54,6 +66,8 @@ public class PlayerUtils
     }
 
     private static Method rightClickMethod = null;
+
+
     public static void rightClick()
     {
         if (rightClickMethod == null)
@@ -77,5 +91,10 @@ public class PlayerUtils
         {
             e.printStackTrace();
         }
+    }
+
+    public static void setPosition(Vec3 vec)
+    {
+        EmahiClient.mc.thePlayer.setPosition(vec.xCoord, vec.yCoord, vec.zCoord);
     }
 }
