@@ -3,8 +3,9 @@ package net.emahi;
 import net.emahi.modules.ClientSettings;
 import net.emahi.modules.floor7.DiddyTerms;
 import net.emahi.modules.floor7.FrickSS;
-import net.emahi.modules.kuudra.DiddyCycle;
+import net.emahi.modules.kuudra.Fireball;
 import net.emahi.modules.misc.CustomTitle;
+import net.emahi.modules.misc.HateNetty;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.ChatComponentText;
@@ -18,7 +19,6 @@ import net.emahi.modules.render.Gui;
 import net.emahi.utils.BlurUtils;
 import net.emahi.utils.SkyblockUtils;
 import net.emahi.utils.font.Fonts;
-import sun.font.Script;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -50,8 +50,9 @@ public class EmahiClient
     public static AutoWardrobe autoWardrobe;
     public static CustomTitle customTitle;
     public static DiddyTerms diddyTerms;
-    public static DiddyCycle diddyCycle;
+    public static Fireball diddyCycle;
     public static FrickSS frickSS;
+    public static HateNetty hateNetty;
 
     public static GuiScreen screen = null;
 
@@ -71,9 +72,8 @@ public class EmahiClient
         MinecraftForge.EVENT_BUS.register(new BlurUtils());
         MinecraftForge.EVENT_BUS.register(hudManager);
         MinecraftForge.EVENT_BUS.register(new SkyblockUtils());
-
         ScriptManager.init();
-        DungeonManager.init();
+        DungeonUtils.init();
 
         new Thread(() -> {
             try
@@ -95,12 +95,9 @@ public class EmahiClient
             }
         }).start();
 
-        Runtime.getRuntime().addShutdownHook(new Thread(ScriptManager::save));
-    }
+        AIManager.init();
 
-    public static void init()
-    {
-        mc = Minecraft.getMinecraft();
+        Runtime.getRuntime().addShutdownHook(new Thread(ScriptManager::save));
     }
 
     public static void handleKey(int keyCode)

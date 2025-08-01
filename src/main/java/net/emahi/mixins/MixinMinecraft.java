@@ -13,12 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public class MixinMinecraft
 {
-    @Inject(method = "startGame", at = @At("HEAD"), cancellable = false)
-    public void startGame(CallbackInfo ci)
-    {
-        EmahiClient.init();
-    }
-
     @Inject(method = { "runTick" }, at = { @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;dispatchKeypresses()V") })
     public void keyPresses(final CallbackInfo ci) {
         final int k = (Keyboard.getEventKey() == 0) ? (Keyboard.getEventCharacter() + '\u0100') : Keyboard.getEventKey();

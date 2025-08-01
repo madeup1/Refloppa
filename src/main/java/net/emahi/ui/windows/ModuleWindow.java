@@ -226,6 +226,11 @@ public class ModuleWindow extends Window {
                 comps.add(new CompModeSetting(95, settingOffset, (ModeSetting) s));
                 settingOffset += 20;
             }
+            else if (s instanceof EnumSetting)
+            {
+                comps.add(new CompEnumSetting(95, settingOffset, (EnumSetting<?>) s));
+                settingOffset += 20;
+            }
             else if (s instanceof StringSetting)
             {
                 comps.add(new CompStringSetting(95, settingOffset, (StringSetting) s));

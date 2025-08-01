@@ -1,6 +1,7 @@
 package net.emahi.modules.kuudra;
 
 import net.emahi.EmahiClient;
+import net.emahi.events.PacketChatEvent;
 import net.emahi.events.PacketReceivedEvent;
 import net.emahi.modules.Module;
 import net.emahi.settings.impl.NumberSetting;
@@ -9,11 +10,15 @@ import net.minecraft.network.play.client.C03PacketPlayer;
 import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
 import net.minecraft.network.play.server.S08PacketPlayerPosLook;
 import net.minecraft.util.BlockPos;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-public class DiddyCycle extends Module
+import static net.emahi.EmahiClient.mc;
+
+public class Fireball extends Module
 {
 
     // 100 for 1 fireball, 55 for full party
@@ -27,13 +32,14 @@ public class DiddyCycle extends Module
     public NumberSetting cycles = new NumberSetting("Cycles", 100, 50, 100, 5);
 
 
-    public DiddyCycle()
+    public Fireball()
     {
-        super("Diddy Cycle", Category.Kuudra);
+        super("Fireball", Category.Kuudra);
 
-        this.setDescription("Fireball but diddy");
+        this.setDescription("Your favorite pitbull song", "in skyblock");
 
         this.addSettings("General", ticks, cycles);
+        this.setDevOnly(true);
 
         EmahiClient.diddyCycle = this;
     }
@@ -52,6 +58,12 @@ public class DiddyCycle extends Module
     }
 
     @SubscribeEvent
+    public void world(WorldEvent.Load event)
+    {
+        this.onDisable();
+    }
+
+    @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event)
     {
         if (!this.isToggled() || nullCheck())
@@ -64,12 +76,32 @@ public class DiddyCycle extends Module
 
         if (status == DiddyCycleStatus.CYCLING)
         {
-            // cycle();
+            cycle();
+        }
+    }
+
+    private static final String ELLE_MESSAGE = "[NPC] Elle: It's time to build the Ballista again! Cover me!";
+    @SubscribeEvent
+    public void packetChat(PacketChatEvent event)
+    {
+        if (!this.isToggled())
+            return;
+
+        if (event.chat.getChatComponent().getUnformattedText().equals(ELLE_MESSAGE))
+        {
+            status = DiddyCycleStatus.CYCLING;
+
+
         }
     }
 
     private Runnable nextTick = null;
     private Vec3 predicted = null;
+
+    public void start()
+    {
+
+    }
 
     public void cycle()
     {
@@ -81,7 +113,7 @@ public class DiddyCycle extends Module
 
             PlayerUtils.setSneaking(true);
 
-            EmahiClient.debug("Starting Diddy Cycle");
+            EmahiClient.debug("Starting Fireball");
 
             return;
         }
@@ -89,11 +121,6 @@ public class DiddyCycle extends Module
         if (delay > 0)
         {
             delay--;
-
-            if (nextTick != null)
-                nextTick.run();
-
-            nextTick = null;
 
             return;
         }
@@ -110,14 +137,18 @@ public class DiddyCycle extends Module
         BlockPos next = piles[(index + 1) % 6];
         BlockPos next2 = piles[(index + 2) % 6];
 
-        Rotation rot = RotationUtils.getRotationToBlock(new Vec3(next.getX() + 0.5, next.getY() + 1, next.getZ() + 0.5));
-        PacketUtils.sendPacket(new C03PacketPlayer.C05PacketPlayerLook(rot.yaw, rot.pitch, EmahiClient.mc.thePlayer.onGround));
-        PlayerUtils.setRotation(rot);
+        MovingObjectPosition mop = mc.thePlayer.rayTrace(61, 0);
+        if (mop.getBlockPos() == null || !mop.getBlockPos().equals(next))
+        {
+            EmahiClient.debug("mop: no block");
+            return;
+        }
 
-        nextTick = () -> {
-            PacketUtils.sendPacket(new C08PacketPlayerBlockPlacement(EmahiClient.mc.thePlayer.getHeldItem()));
-            PacketUtils.sendPacket(new C03PacketPlayer.C05PacketPlayerLook(rot.yaw, rot.pitch, EmahiClient.mc.thePlayer.onGround));
-        };
+        Rotation rot = RotationUtils.getRotationToBlock(new Vec3(next2.getX() + 0.5, next2.getY() + 1, next2.getZ() + 0.5));
+
+        PacketUtils.sendPacket(new C08PacketPlayerBlockPlacement(mc.thePlayer.getHeldItem()));
+        PlayerUtils.setRotation(rot);
+        PacketUtils.sendPacket(new C03PacketPlayer.C05PacketPlayerLook(rot.yaw, rot.pitch, mc.thePlayer.onGround));
 
         // zpew thing
 
@@ -136,22 +167,7 @@ public class DiddyCycle extends Module
         delay = (int) ticks.getValue();
     }
 
-    @SubscribeEvent
-    public void packet(PacketReceivedEvent event)
-    {
-        if (!this.isToggled() || nullCheck() || status != DiddyCycleStatus.CYCLING)
-            return;
 
-        TypeUtils.isType(event.packet, S08PacketPlayerPosLook.class, (c) -> {
-            if (predicted == null)
-                return;
-
-            if (c.getX() == predicted.xCoord && c.getY() == predicted.yCoord && c.getZ() == predicted.zCoord)
-            {
-                event.setCanceled(true);
-            }
-        });
-    }
 
     public void stop()
     {

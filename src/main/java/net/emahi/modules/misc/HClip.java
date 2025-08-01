@@ -136,6 +136,9 @@ public class HClip extends Module
     @SubscribeEvent
     public void frame(RenderWorldLastEvent event)
     {
+        if (EmahiClient.mc.currentScreen != null)
+            return;
+        
         boolean isPressed = keybind.isPressed();
 
         if (isPressed && !wasKeyPressed)

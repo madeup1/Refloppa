@@ -177,23 +177,19 @@ public class SkyblockUtils
         return windowId + 1;
     }
 
-    public static String getSkyblockId(ItemStack stack)
-    {
-        if (stack == null || !stack.hasTagCompound())
-            return null;
+    public static String getSkyblockId(ItemStack stack) {
+        if (stack == null) return null;
 
-        Optional<String> sbId = Optional.of(stack)
-                .map(ItemStack::getTagCompound)
-                .filter(c -> c.hasKey("tag"))
-                .map(obj -> obj.getCompoundTag("tag"))
-                .filter(tag -> tag instanceof NBTTagCompound && tag.hasKey("ExtraAttributes"))
-                .map(tag -> tag.getCompoundTag("ExtraAttributes"))
-                .filter(extra -> extra instanceof NBTTagCompound && extra.hasKey("id"))
-                .map(extra -> extra.getString("id"))
-                .filter(id -> id instanceof String);
+        NBTTagCompound root = stack.getTagCompound();
+        if (root == null) return null;
 
-        return sbId.orElse(null);
+        // 10 = NBTTagCompound, 8 = NBTTagString (1.8.9 NBT type constants)
+        if (!root.hasKey("ExtraAttributes", 10)) return null;
+
+        NBTTagCompound extra = root.getCompoundTag("ExtraAttributes");
+        return extra.hasKey("id", 8) ? extra.getString("id") : null;
     }
+
 
     @SubscribeEvent
     public void worldChange(WorldChangeEvent event)

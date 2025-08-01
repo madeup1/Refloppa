@@ -2,7 +2,7 @@ package net.emahi.commands.impl;
 
 import net.emahi.EmahiClient;
 import net.emahi.commands.ICommand;
-import net.emahi.modules.kuudra.DiddyCycle;
+import net.emahi.modules.kuudra.Fireball;
 
 public class DiddyCommand implements ICommand
 {
@@ -15,6 +15,6 @@ public class DiddyCommand implements ICommand
     @Override
     public void execute(String[] args)
     {
-        EmahiClient.diddyCycle.status = DiddyCycle.DiddyCycleStatus.CYCLING;
+        EmahiClient.diddyCycle.status = Fireball.DiddyCycleStatus.CYCLING;
     }
 }
